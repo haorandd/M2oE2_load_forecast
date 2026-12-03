@@ -2,7 +2,30 @@
 
 Training and evaluation code for the SMART-DS 590-profile experiments, including the M²oE² base model, **M²oE²-mLoRA**, ablation studies, and forecasting benchmarks.
 
-The mLoRA configuration uses 15 adapter groups, rank 512, alpha 512, and a frozen M²oE² backbone. Its test CommonRef MSE is **2.82 × 10⁻³**.
+The mLoRA configuration uses 15 adapter groups, rank 512, alpha 512, and a frozen M²oE² backbone.
+
+## Table 1. Forecasting performance and computational cost
+
+Results reported in Table I of the paper.
+
+| Model | MSE (10⁻³) | RMSE | MAE | WAPE (%) | CRPS | QS | WS₉₀ | WS₅₀ | Time (ms/forecast) | Storage (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| ARIMA + Fourier | 5.47 | 8.79 | 3.26 | 8.19 | 2.45 | 1.10 | 20.96 | 11.16 | 6.86* | **0.18** |
+| CNN-GRU | 3.92 | 6.58 | 2.37 | 5.95 | 1.75 | 0.79 | 15.52 | 7.79 | **0.04** | 0.33 |
+| TimesFM-2.5 zero shot | 3.74 | 7.22 | 2.35 | 5.91 | 1.80 | 0.83 | 17.72 | 8.03 | 4.92 | 882.30 |
+| iTransformer | 3.69 | 6.22 | 2.14 | 5.37 | 1.67 | 0.77 | 16.99 | 7.42 | 0.06 | 18.77 |
+| LSTM | 3.51 | 4.90 | 1.77 | 4.45 | 1.31 | 0.59 | 11.88 | 5.84 | 0.10 | 0.79 |
+| GRU | 3.49 | 5.44 | 1.98 | 4.97 | 1.48 | 0.68 | 14.26 | 6.57 | 0.06 | 0.60 |
+| PatchTST | 3.35 | 5.43 | 1.87 | 4.68 | 1.45 | 0.68 | 15.36 | 6.44 | **0.04** | 2.32 |
+| Chronos-2 zero shot | 3.21 | 6.16 | 2.02 | 5.07 | 1.48 | 0.67 | 12.59 | 6.61 | 10.15 | 455.77 |
+| DeepAR | 3.18 | 5.08 | 1.71 | 4.28 | 1.45 | 0.72 | 12.78 | 6.98 | 11.62 | 0.77 |
+| TimesFM-2.5 + LoRA | 3.15 | 5.32 | 1.73 | 4.35 | 1.37 | 0.64 | 14.99 | 6.07 | 4.93 | 882.30 |
+| M²oE² | 2.98 | 4.87 | 1.79 | 4.49 | 1.32 | 0.59 | 11.29 | 5.90 | 0.08 | 0.40 |
+| M²oE²-mLoRA | **2.72** | **4.50** | **1.60** | **4.16** | **1.18** | **0.48** | **11.01** | **5.54** | 0.11 | 0.58 |
+
+MSE uses each customer's training load range and is reported in units of 10⁻³. RMSE, MAE, CRPS, QS, WS₉₀, and WS₅₀ are in kW; WAPE is reported in percent. Time is in ms/forecast and storage is in MiB. Bold formatting follows the paper.
+
+Accuracy is evaluated on the full December test set. Time is the median processing time divided by 4,130 daily forecasts from December 3–9, with each forecast covering 24 hours. Neural models are evaluated on an NVIDIA Tesla T4. \*ARIMA is evaluated on an Intel Xeon CPU with two configured threads and is excluded from GPU speed comparisons. Storage includes the forecasting model and required static routing data; one MiB equals 2²⁰ bytes.
 
 ## Download the source code
 
@@ -60,7 +83,7 @@ Required SMART-DS inputs include:
 
 Data, pretrained checkpoints, and generated prediction caches are external inputs. The source packages retain checks for profile order, forecast origins, preprocessing, and checkpoint compatibility.
 
-The chronological split is January–October 2018 for training, November for validation, and December for testing. Forecasts cover the next 24 hours from daily origins. CommonRef MSE normalizes each raw prediction error by that profile's January–October load range. RMSE and MAE use raw kW; WAPE is a ratio.
+The chronological split is January–October 2018 for training, November for validation, and December for testing. Forecasts cover the next 24 hours from daily origins. CommonRef MSE normalizes each raw prediction error by that profile's January–October load range. RMSE and MAE use raw kW. Evaluation code returns WAPE as a ratio; Table 1 reports it as a percentage (ratio × 100).
 
 ## Base model
 
