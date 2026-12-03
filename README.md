@@ -1,4 +1,9 @@
 # M2oE2_load_forecast
+
+## SMART-DS: M²oE²-mLoRA, Ablations, and Benchmarks
+
+The [SMART-DS experiment package](code/SMARTDS590/README.md) contains the base model, **M²oE²-mLoRA** (MSE **2.82 × 10⁻³**), ablation studies, ten benchmark configurations, and probability/efficiency evaluation. Its README includes official SMART-DS data download links and running instructions.
+
 # 🧠 Probabilistic Seq2Seq Forecasting with Mixture-of-Experts
 
 Paper Link: [External Data-Enhanced Meta-Representation for
